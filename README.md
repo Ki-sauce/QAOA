@@ -313,4 +313,16 @@ pip install qiskit qiskit-aer qiskit-ibm-runtime scipy matplotlib yfinance panda
 jupyter notebook QAOA.ipynb
 ```
 
+---
+
+## 8. References, Credits & License
+
+* **Starter Workflow Attribution:** Adapted from B. Tirado, *Combinatorial Optimization with QAOA: Max-Cut*, tutorial notebook, BasQ Qiskit Fall Fest, 2026.
+* **Key Literature:**
+  * E. Farhi, J. Goldstone, and S. Gutmann, *A Quantum Approximate Optimization Algorithm*, arXiv:1411.4028 (2014).
+  * S. Hadfield et al., *From the Quantum Approximate Optimization Algorithm to a Quantum Alternating Operator Ansatz*, Algorithms 12(2), 34 (2019).
+  * P. Kl. Barkoutsos et al., *Improving Variational Quantum Optimization using CVaR*, Quantum 4, 256 (2020).
+  * N. Sachdeva et al., *Quantum Optimization Using a 127-Qubit Gate-Model IBM Quantum Computer Can Outperform Quantum Annealers for Nontrivial Binary Optimization Problems*, arXiv:2406.01743 (2024).
+* **Software Stack:** Built with [Qiskit](https://www.ibm.com/quantum/qiskit), [Qiskit Aer](https://qiskit.github.io/qiskit-aer/), [SciPy](https://scipy.org/), [Matplotlib](https://matplotlib.org/), and [yfinance](https://github.com/ranaroussi/yfinance).
+* **License:** Code released under the **Apache License 2.0**; documentation, analysis, and figures released under **CC BY 4.0**.
 * **AI Assistance Note:** AI coding and writing assistants were used selectively for boilerplate refactoring, debugging Qiskit transpiler/simulator edge cases, and polishing documentation. All problem formulation, Hamiltonian verification, experimental execution, and result interpretation were performed and validated independently by the author.

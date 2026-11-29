@@ -312,3 +312,5 @@ Running `QAOA.ipynb` generates two publication-ready figures:
 pip install qiskit qiskit-aer qiskit-ibm-runtime scipy matplotlib yfinance pandas pyarrow
 jupyter notebook QAOA.ipynb
 ```
+
+* **AI Assistance Note:** AI coding and writing assistants were used selectively for boilerplate refactoring, debugging Qiskit transpiler/simulator edge cases, and polishing documentation. All problem formulation, Hamiltonian verification, experimental execution, and result interpretation were performed and validated independently by the author.

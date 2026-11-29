@@ -142,15 +142,15 @@ $$
 
 - **Expectation (Mean):** Minimizes the full distribution average via `StatevectorEstimator`:
 
-  $$
-  \mathcal{L}_{\mathrm{Mean}}(\boldsymbol{\beta}, \boldsymbol{\gamma}) = \langle \psi(\boldsymbol{\beta}, \boldsymbol{\gamma}) \mid H_{C} \mid \psi(\boldsymbol{\beta}, \boldsymbol{\gamma}) \rangle
-  $$
+$$
+\mathcal{L}_{\mathrm{Mean}}(\boldsymbol{\beta}, \boldsymbol{\gamma}) = \langle \psi(\boldsymbol{\beta}, \boldsymbol{\gamma}) \mid H_{C} \mid \psi(\boldsymbol{\beta}, \boldsymbol{\gamma}) \rangle
+$$
 
 - **Exact $\mathrm{CVaR}_{\alpha}$ ($\alpha = 0.2$):** Minimizes the expected energy of only the lowest-energy $\alpha$-fraction of probability mass. Let energies $`E_{(1)} \le E_{(2)} \le \dots \le E_{(2^{N})}`$ be sorted with corresponding exact statevector probabilities $`p_{(k)} = |\langle x_{(k)} \mid \psi \rangle|^{2}`$, and let $k^{*}$ be the smallest index such that $`\sum_{k=1}^{k^{*}} p_{(k)} \ge \alpha`$:
 
-  $$
-  \mathrm{CVaR}_{\alpha}(\boldsymbol{\beta}, \boldsymbol{\gamma}) = \frac{1}{\alpha}\left(\sum_{k=1}^{k^{*}-1} p_{(k)} E_{(k)} + \left(\alpha - \sum_{k=1}^{k^{*}-1} p_{(k)}\right) E_{(k^{*})}\right)
-  $$
+$$
+\mathrm{CVaR}_{\alpha}(\boldsymbol{\beta}, \boldsymbol{\gamma}) = \frac{1}{\alpha}\left(\sum_{k=1}^{k^{\ast}-1} p_{(k)} E_{(k)} + \left(\alpha - \sum_{k=1}^{k^{\ast}-1} p_{(k)}\right) E_{(k^{\ast})}\right)
+$$
 
 ---
 

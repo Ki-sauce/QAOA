@@ -118,17 +118,17 @@ $$
 #### Variants 2 & 3: Hard-Constraint XY-QAOA (`Ring-XY` and `Complete-XY`)
 - **Shallow $K$-CNOT Feasible Initial State (Depth 3):** Instead of an $\mathcal{O}(NK)$-gate Dicke state, for $2K \le N$ we prepare a product of $K$ disjoint symmetric Bell pairs on qubit pairs $(2m, 2m+1)$ using `H(2m) -> CNOT(2m, 2m+1) -> X(2m+1)`:
 
-  $$
-  |\psi_0\rangle = \bigotimes_{m=0}^{K-1} \left(\frac{|01\rangle + |10\rangle}{\sqrt{2}}\right)_{2m, 2m+1} \otimes |0\rangle^{\otimes (N - 2K)}
-  $$
+$$
+|\psi_0\rangle = \bigotimes_{m=0}^{K-1} \left(\frac{|01\rangle + |10\rangle}{\sqrt{2}}\right)_{2m, 2m+1} \otimes |0\rangle^{\otimes (N - 2K)}
+$$
 
   Every basis state in $|\psi_0\rangle$ has exact Hamming weight $K$ (one excitation per pair), requiring only $K$ CNOTs and constant circuit depth $3$, while sitting in the $+1$ eigenstate of each pair's XY term.
 
 - **Constraint-Preserving XY Mixer:**
 
-  $$
-  H_M^{\text{XY}}(E) = \sum_{(i,j) \in E} \frac{1}{2}\left(X_i X_j + Y_i Y_j\right)
-  $$
+$$
+H_M^{\text{XY}}(E) = \sum_{(i,j) \in E} \frac{1}{2}\left(X_i X_j + Y_i Y_j\right)
+$$
 
   Because $`\left[X_i X_j + Y_i Y_j, \; Z_i + Z_j\right] = 0`$, the XY mixer commutes with the total Hamming-weight operator $`\hat{N} = \sum_{i=0}^{N-1} \frac{I - Z_i}{2}`$. Under noiseless evolution, $P(\text{feas}) = 1.000$ identically for all angles $(\boldsymbol{\beta}, \boldsymbol{\gamma})$.
 
@@ -143,13 +143,13 @@ $$
 - **Expectation (Mean):** Minimizes the full distribution average via `StatevectorEstimator`:
 
   $$
-  \mathcal{L}_{\text{Mean}}(\boldsymbol{\beta}, \boldsymbol{\gamma}) = \langle \psi(\boldsymbol{\beta}, \boldsymbol{\gamma}) | H_C | \psi(\boldsymbol{\beta}, \boldsymbol{\gamma}) \rangle
+  \mathcal{L}_{\mathrm{Mean}}(\boldsymbol{\beta}, \boldsymbol{\gamma}) = \langle \psi(\boldsymbol{\beta}, \boldsymbol{\gamma}) \mid H_{C} \mid \psi(\boldsymbol{\beta}, \boldsymbol{\gamma}) \rangle
   $$
 
-- **Exact $\text{CVaR}_\alpha$ ($\alpha = 0.2$):** Minimizes the expected energy of only the lowest-energy $\alpha$-fraction of probability mass. Let energies $`E_{(1)} \le E_{(2)} \le \dots \le E_{(2^N)}`$ be sorted with corresponding exact statevector probabilities $`p_{(k)} = |\langle x_{(k)} | \psi \rangle|^2`$, and let $k^*$ be the smallest index such that $`\sum_{k=1}^{k^*} p_{(k)} \ge \alpha`$:
+- **Exact $\mathrm{CVaR}_{\alpha}$ ($\alpha = 0.2$):** Minimizes the expected energy of only the lowest-energy $\alpha$-fraction of probability mass. Let energies $`E_{(1)} \le E_{(2)} \le \dots \le E_{(2^{N})}`$ be sorted with corresponding exact statevector probabilities $`p_{(k)} = |\langle x_{(k)} \mid \psi \rangle|^{2}`$, and let $k^{*}$ be the smallest index such that $`\sum_{k=1}^{k^{*}} p_{(k)} \ge \alpha`$:
 
   $$
-  \text{CVaR}_\alpha(\boldsymbol{\beta}, \boldsymbol{\gamma}) = \frac{1}{\alpha}\left(\sum_{k=1}^{k^*-1} p_{(k)} E_{(k)} + \left(\alpha - \sum_{k=1}^{k^*-1} p_{(k)}\right) E_{(k^*)}\right)
+  \mathrm{CVaR}_{\alpha}(\boldsymbol{\beta}, \boldsymbol{\gamma}) = \frac{1}{\alpha}\left(\sum_{k=1}^{k^{*}-1} p_{(k)} E_{(k)} + \left(\alpha - \sum_{k=1}^{k^{*}-1} p_{(k)}\right) E_{(k^{*})}\right)
   $$
 
 ---
@@ -160,9 +160,9 @@ Let $`f_{\text{best}} = \min_{x: \sum x = K} f(x)`$ and $`f_{\text{worst}} = \ma
 
 - **Normalized Approximation Ratio of a bitstring $x$:**
 
-  ```math
-  r(x) = \begin{cases} \frac{f_{\text{worst}} - f(x)}{f_{\text{worst}} - f_{\text{best}}} \in [0, 1], & \text{if } \sum_{i=1}^N x_i = K \\ 0, & \text{otherwise} \end{cases}
-  ```
+```math
+r(x) = \begin{cases} \frac{f_{\text{worst}} - f(x)}{f_{\text{worst}} - f_{\text{best}}} \in [0, 1], & \text{if } \sum_{i=1}^N x_i = K \\ 0, & \text{otherwise} \end{cases}
+```
 
 - **Feasibility Probability:** $`P(\text{feas}) = \sum_{x: \sum x = K} \hat{p}(x)`$
 - **Expected Approximation Ratio:** $`E[\text{ratio}] = \sum_{x} \hat{p}(x) \, r(x)`$

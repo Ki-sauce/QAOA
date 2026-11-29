@@ -21,12 +21,12 @@ An end-to-end empirical study of the **Quantum Approximate Optimization Algorith
 3. [Complete Parameter & Hyperparameter Reference](#3-complete-parameter--hyperparameter-reference)
 4. [Notebook Architecture (Cell-by-Cell)](#4-notebook-architecture-cell-by-cell)
 5. [Complete Experimental Results & Analysis](#5-complete-experimental-results--analysis)
-   - [5.1 Ideal Simulation & Heavy-Hex Transpilation ($N=8, K=3, p=2$)](#51-ideal-simulation--heavy-hex-transpilation-n8-k3-p2)
-   - [5.2 Penalty Weight Sweep ($\lambda \in \{0.10, 0.35, 1.00, 2.00\}$)](#52-penalty-weight-sweep-lambda-in-010-035-100-200)
-   - [5.3 Depth Scaling ($p = 1 \to 3$) with Layer-Wise Warm Starts](#53-depth-scaling-p--1-to-3-with-layer-wise-warm-starts)
+   - [5.1 Ideal Simulation & Heavy-Hex Transpilation ($`N=8, K=3, p=2`$)](#51-ideal-simulation--heavy-hex-transpilation-n8-k3-p2)
+   - [5.2 Penalty Weight Sweep ($`\lambda \in \{0.10, 0.35, 1.00, 2.00\}`$)](#52-penalty-weight-sweep-lambda-in-010-035-100-200)
+   - [5.3 Depth Scaling ($`p = 1 \to 3`$) with Layer-Wise Warm Starts](#53-depth-scaling-p--1-to-3-with-layer-wise-warm-starts)
    - [5.4 Noisy `FakeTorino` Simulation & Symmetry Post-Selection](#54-noisy-faketorino-simulation--symmetry-post-selection)
    - [5.5 Dynamical Decoupling (`ALAP` + Balanced `X-X`)](#55-dynamical-decoupling-alap--balanced-x-x)
-   - [5.6 Heavy-Hex Transpilation Scaling ($N = 8 \to 20$)](#56-heavy-hex-transpilation-scaling-n--8-to-20)
+   - [5.6 Heavy-Hex Transpilation Scaling ($`N = 8 \to 20`$)](#56-heavy-hex-transpilation-scaling-n--8-to-20)
 6. [Visualizations Guide](#6-visualizations-guide)
 7. [Quickstart & Reproducibility](#7-quickstart--reproducibility)
 8. [References, Credits & License](#8-references-credits--license)
@@ -51,11 +51,15 @@ This repository addresses all three difficulty tiers of the **BasQ Qiskit Fall F
 
 Given $N$ assets with annualized expected return vector $\mu \in \mathbb{R}^N$, annualized return covariance matrix $\Sigma \in \mathbb{R}^{N \times N}$ ($\Sigma = \Sigma^\top \succ 0$), risk-aversion factor $q > 0$, and exact cardinality budget $K \in \{1, \dots, N\}$, binary portfolio selection solves:
 
-$$\min_{x \in \{0, 1\}^N} \; f(x) = q \, x^\top \Sigma x - \mu^\top x \qquad \text{subject to} \qquad \sum_{i=1}^N x_i = K$$
+$$
+\min_{x \in \{0, 1\}^N} \; f(x) = q \, x^\top \Sigma x - \mu^\top x \qquad \text{subject to} \qquad \sum_{i=1}^N x_i = K
+$$
 
 To encode the cardinality constraint softly (for standard $X$-mixer QAOA), we form the Quadratic Unconstrained Binary Optimization (QUBO) objective with penalty strength $\lambda \ge 0$:
 
-$$f_{\text{QUBO}}(x; \lambda) = q \, x^\top \Sigma x - \mu^\top x + \lambda \left(\sum_{i=1}^N x_i - K\right)^2$$
+$$
+f_{\text{QUBO}}(x; \lambda) = q \, x^\top \Sigma x - \mu^\top x + \lambda \left(\sum_{i=1}^N x_i - K\right)^2
+$$
 
 When using constraint-preserving XY mixers, we set $\lambda = 0$ because the quantum evolution remains strictly inside the feasible Hamming-weight-$K$ subspace.
 
@@ -63,26 +67,37 @@ When using constraint-preserving XY mixers, we set $\lambda = 0$ because the qua
 
 ### 2.2 Exact QUBO-to-Ising Hamiltonian Mapping
 
-Substituting $x_i = \frac{1 - Z_i}{2}$ where $Z_i \in \{+1, -1\}$ is the Pauli-$Z$ operator on qubit $i$ (using $Z_i^2 = I$ and Qiskit's little-endian string convention where qubit $0$ is the rightmost character), the QUBO maps identically to:
+Substituting $`x_i = \frac{1 - Z_i}{2}`$ where $Z_i \in \{+1, -1\}$ is the Pauli-$Z$ operator on qubit $i$ (using $Z_i^2 = I$ and Qiskit's little-endian string convention where qubit $0$ is the rightmost character), the QUBO maps identically to:
 
-$$f_{\text{QUBO}}(x; \lambda) = \langle x | (H_C + E_0 I) | x \rangle, \qquad H_C = \sum_{i=0}^{N-1} h_i Z_i + \sum_{0 \le i < j < N} J_{ij} Z_i Z_j$$
+$$
+f_{\text{QUBO}}(x; \lambda) = \langle x | (H_C + E_0 I) | x \rangle, \qquad H_C = \sum_{i=0}^{N-1} h_i Z_i + \sum_{0 \le i < j < N} J_{ij} Z_i Z_j
+$$
 
 with exact closed-form coefficients:
 
-$$h_i = \frac{1}{2}\mu_i - \frac{1}{2}q \sum_{j=0}^{N-1} \Sigma_{ij} + \lambda\left(K - \frac{N}{2}\right)$$
+$$
+h_i = \frac{1}{2}\mu_i - \frac{1}{2}q \sum_{j=0}^{N-1} \Sigma_{ij} + \lambda\left(K - \frac{N}{2}\right)
+$$
 
-$$J_{ij} = \frac{1}{2}\left(q \, \Sigma_{ij} + \lambda\right) \qquad (i < j)$$
+$$
+J_{ij} = \frac{1}{2}\left(q \, \Sigma_{ij} + \lambda\right) \qquad (i < j)
+$$
 
-$$E_0 = \frac{1}{4}q \sum_{i=0}^{N-1}\sum_{j=0}^{N-1} \Sigma_{ij} + \frac{1}{4}q \text{Tr}(\Sigma) - \frac{1}{2}\sum_{i=0}^{N-1} \mu_i + \lambda\left[\left(\frac{N}{2} - K\right)^2 + \frac{N}{4}\right]$$
+$$
+E_0 = \frac{1}{4}q \sum_{i=0}^{N-1}\sum_{j=0}^{N-1} \Sigma_{ij} + \frac{1}{4}q \text{Tr}(\Sigma) - \frac{1}{2}\sum_{i=0}^{N-1} \mu_i + \lambda\left[\left(\frac{N}{2} - K\right)^2 + \frac{N}{4}\right]
+$$
 
-> **Exact Verification:** `verify_hamiltonian()` asserts $|\text{diag}(H_C)\_{x} + E_0 - f\_{\text{QUBO}}(x; \lambda)| < 10^{-10}$ across all $2^8 = 256$ computational basis states for both $\lambda = 0.35$ and $\lambda = 0.0$.
+> **Exact Verification:** `verify_hamiltonian()` asserts $`|\text{diag}(H_C)_{x} + E_0 - f_{\text{QUBO}}(x; \lambda)| < 10^{-10}`$ across all $2^8 = 256$ computational basis states for both $\lambda = 0.35$ and $\lambda = 0.0$.
+
 ---
 
 ### 2.3 Operator Normalization
 
 As $\lambda$ varies from $0.0$ to $2.0$, the spectral norm of $H_C$ changes by an order of magnitude, which destabilizes fixed optimizer step sizes. Inside `build_ansatz`, we pass a normalized cost operator to the circuit:
 
-$$H_C^{\text{scaled}} = \frac{H_C}{\max_k |c_k|}$$
+$$
+H_C^{\text{scaled}} = \frac{H_C}{\max_k |c_k|}
+$$
 
 so that the variational angle $\gamma$ remains $\mathcal{O}(1)$ across all $\lambda$ values, while classical energy and CVaR evaluations always use the **unscaled** $H_C + E_0$.
 
@@ -92,28 +107,34 @@ so that the variational angle $\gamma$ remains $\mathcal{O}(1)$ across all $\lam
 
 A depth-$p$ QAOA circuit prepares the trial state:
 
-$$|\psi(\boldsymbol{\beta}, \boldsymbol{\gamma})\rangle = \prod_{l=1}^{p} \left( e^{-i \beta_l H_M} e^{-i \gamma_l H_C^{\text{scaled}}} \right) |\psi_0\rangle$$
+$$
+|\psi(\boldsymbol{\beta}, \boldsymbol{\gamma})\rangle = \prod_{l=1}^{p} \left( e^{-i \beta_l H_M} e^{-i \gamma_l H_C^{\text{scaled}}} \right) |\psi_0\rangle
+$$
 
 #### Variant 1: Soft-Penalty X-QAOA
-- **Initial state:** $|\psi_0\rangle = |+\rangle^{\otimes N}$ (uniform superposition over all $2^N$ states).
-- **Mixer:** $H_M = \sum_{i=0}^{N-1} X_i$ (standard transverse-field mixer; does not conserve Hamming weight).
+- **Initial state:** $`|\psi_0\rangle = |+\rangle^{\otimes N}`$ (uniform superposition over all $2^N$ states).
+- **Mixer:** $`H_M = \sum_{i=0}^{N-1} X_i`$ (standard transverse-field mixer; does not conserve Hamming weight).
 
 #### Variants 2 & 3: Hard-Constraint XY-QAOA (`Ring-XY` and `Complete-XY`)
 - **Shallow $K$-CNOT Feasible Initial State (Depth 3):** Instead of an $\mathcal{O}(NK)$-gate Dicke state, for $2K \le N$ we prepare a product of $K$ disjoint symmetric Bell pairs on qubit pairs $(2m, 2m+1)$ using `H(2m) -> CNOT(2m, 2m+1) -> X(2m+1)`:
 
-  $$|\psi_0\rangle = \bigotimes_{m=0}^{K-1} \left(\frac{|01\rangle + |10\rangle}{\sqrt{2}}\right)_{2m, 2m+1} \otimes |0\rangle^{\otimes (N - 2K)}$$
+  $$
+  |\psi_0\rangle = \bigotimes_{m=0}^{K-1} \left(\frac{|01\rangle + |10\rangle}{\sqrt{2}}\right)_{2m, 2m+1} \otimes |0\rangle^{\otimes (N - 2K)}
+  $$
 
   Every basis state in $|\psi_0\rangle$ has exact Hamming weight $K$ (one excitation per pair), requiring only $K$ CNOTs and constant circuit depth $3$, while sitting in the $+1$ eigenstate of each pair's XY term.
 
 - **Constraint-Preserving XY Mixer:**
 
-  $$H_M^{\text{XY}}(E) = \sum_{(i,j) \in E} \frac{1}{2}\left(X_i X_j + Y_i Y_j\right)$$
+  $$
+  H_M^{\text{XY}}(E) = \sum_{(i,j) \in E} \frac{1}{2}\left(X_i X_j + Y_i Y_j\right)
+  $$
 
-  Because $\left[X_i X_j + Y_i Y_j, \; Z_i + Z_j\right] = 0$, the XY mixer commutes with the total Hamming-weight operator $\hat{N} = \sum_{i=0}^{N-1} \frac{I - Z_i}{2}$. Under noiseless evolution, $P(\text{feas}) = 1.000$ identically for all angles $(\boldsymbol{\beta}, \boldsymbol{\gamma})$.
+  Because $`\left[X_i X_j + Y_i Y_j, \; Z_i + Z_j\right] = 0`$, the XY mixer commutes with the total Hamming-weight operator $`\hat{N} = \sum_{i=0}^{N-1} \frac{I - Z_i}{2}`$. Under noiseless evolution, $P(\text{feas}) = 1.000$ identically for all angles $(\boldsymbol{\beta}, \boldsymbol{\gamma})$.
 
 - **Mixer Topologies Compared:**
-  - **Ring-XY:** $E_{\text{ring}} = \{(i, (i+1) \bmod N) : 0 \le i < N\}$, $|E| = N$ edges ($\mathcal{O}(N)$ hardware cost).
-  - **Complete-XY:** $E_{\text{complete}} = \{(i, j) : 0 \le i < j < N\}$, $|E| = \frac{N(N-1)}{2}$ edges ($\mathcal{O}(N^2)$ hardware cost).
+  - **Ring-XY:** $`E_{\text{ring}} = \{(i, (i+1) \bmod N) : 0 \le i < N\}`$, $|E| = N$ edges ($\mathcal{O}(N)$ hardware cost).
+  - **Complete-XY:** $`E_{\text{complete}} = \{(i, j) : 0 \le i < j < N\}`$, $`|E| = \frac{N(N-1)}{2}`$ edges ($\mathcal{O}(N^2)$ hardware cost).
 
 ---
 
@@ -121,26 +142,32 @@ $$|\psi(\boldsymbol{\beta}, \boldsymbol{\gamma})\rangle = \prod_{l=1}^{p} \left(
 
 - **Expectation (Mean):** Minimizes the full distribution average via `StatevectorEstimator`:
 
-  $$\mathcal{L}_{\text{Mean}}(\boldsymbol{\beta}, \boldsymbol{\gamma}) = \langle \psi(\boldsymbol{\beta}, \boldsymbol{\gamma}) | H_C | \psi(\boldsymbol{\beta}, \boldsymbol{\gamma}) \rangle$$
+  $$
+  \mathcal{L}_{\text{Mean}}(\boldsymbol{\beta}, \boldsymbol{\gamma}) = \langle \psi(\boldsymbol{\beta}, \boldsymbol{\gamma}) | H_C | \psi(\boldsymbol{\beta}, \boldsymbol{\gamma}) \rangle
+  $$
 
-- **Exact $\text{CVaR}_\alpha$ ($\alpha = 0.2$):** Minimizes the expected energy of only the lowest-energy $\alpha$-fraction of probability mass. Let energies $E_{(1)} \le E_{(2)} \le \dots \le E_{(2^N)}$ be sorted with corresponding exact statevector probabilities $p_{(k)} = |\langle x_{(k)} | \psi \rangle|^2$, and let $k^*$ be the smallest index such that $\sum_{k=1}^{k^*} p_{(k)} \ge \alpha$:
+- **Exact $\text{CVaR}_\alpha$ ($\alpha = 0.2$):** Minimizes the expected energy of only the lowest-energy $\alpha$-fraction of probability mass. Let energies $`E_{(1)} \le E_{(2)} \le \dots \le E_{(2^N)}`$ be sorted with corresponding exact statevector probabilities $`p_{(k)} = |\langle x_{(k)} | \psi \rangle|^2`$, and let $k^*$ be the smallest index such that $`\sum_{k=1}^{k^*} p_{(k)} \ge \alpha`$:
 
-  $$\text{CVaR}_\alpha(\boldsymbol{\beta}, \boldsymbol{\gamma}) = \frac{1}{\alpha}\left(\sum_{k=1}^{k^*-1} p_{(k)} E_{(k)} + \left(\alpha - \sum_{k=1}^{k^*-1} p_{(k)}\right) E_{(k^*)}\right)$$
+  $$
+  \text{CVaR}_\alpha(\boldsymbol{\beta}, \boldsymbol{\gamma}) = \frac{1}{\alpha}\left(\sum_{k=1}^{k^*-1} p_{(k)} E_{(k)} + \left(\alpha - \sum_{k=1}^{k^*-1} p_{(k)}\right) E_{(k^*)}\right)
+  $$
 
 ---
 
 ### 2.6 Evaluation Metrics & Classical Baseline
 
-Let $f_{\text{best}} = \min_{x: \sum x = K} f(x)$ and $f_{\text{worst}} = \max_{x: \sum x = K} f(x)$ be the exact brute-force best and worst feasible portfolio energies, with optimal portfolio $x^*$.
+Let $`f_{\text{best}} = \min_{x: \sum x = K} f(x)`$ and $`f_{\text{worst}} = \max_{x: \sum x = K} f(x)`$ be the exact brute-force best and worst feasible portfolio energies, with optimal portfolio $x^*$.
 
 - **Normalized Approximation Ratio of a bitstring $x$:**
 
-  $$r(x) = \begin{cases} \dfrac{f_{\text{worst}} - f(x)}{f_{\text{worst}} - f_{\text{best}}} \in [0, 1], & \text{if } \sum_{i=1}^N x_i = K \\[6pt] 0, & \text{otherwise} \end{cases}$$
+  ```math
+  r(x) = \begin{cases} \frac{f_{\text{worst}} - f(x)}{f_{\text{worst}} - f_{\text{best}}} \in [0, 1], & \text{if } \sum_{i=1}^N x_i = K \\ 0, & \text{otherwise} \end{cases}
+  ```
 
-- **Feasibility Probability:** $P(\text{feas}) = \sum_{x: \sum x = K} \hat{p}(x)$
-- **Expected Approximation Ratio:** $E[\text{ratio}] = \sum_{x} \hat{p}(x) \, r(x)$
-- **Conditional Approximation Ratio:** $E[r \mid \text{feas}] = \dfrac{E[\text{ratio}]}{P(\text{feas})}$
-- **Ground-State Probability:** $P(\text{opt}) = \hat{p}(x^*)$
+- **Feasibility Probability:** $`P(\text{feas}) = \sum_{x: \sum x = K} \hat{p}(x)`$
+- **Expected Approximation Ratio:** $`E[\text{ratio}] = \sum_{x} \hat{p}(x) \, r(x)`$
+- **Conditional Approximation Ratio:** $`E[r \mid \text{feas}] = \dfrac{E[\text{ratio}]}{P(\text{feas})}`$
+- **Ground-State Probability:** $`P(\text{opt}) = \hat{p}(x^*)`$
 - **Classical Greedy Baseline:** Selects the $K=3$ assets with the highest individual annualized expected returns $\mu_i$ (ignoring covariance $\Sigma$). Achieves $E[\text{ratio}] = 0.920$ and $P(\text{opt}) = 0.000$.
 
 ---
@@ -163,8 +190,8 @@ Let $f_{\text{best}} = \min_{x: \sum x = K} f(x)$ and $f_{\text{worst}} = \max_{
 | | Classical Optimizer | SciPy `COBYLA` | Gradient-free simplex optimizer |
 | | `maxiter` / `rhobeg` | `300` / `0.2` | Max function evaluations & initial trust-region radius |
 | | `n_restarts` / `seed` | `10` / `42` | Multi-start count and global RNG seed |
-| | Warm Start 1 (All runs) | Adiabatic Linear Ramp | $t_l = \frac{l+0.5}{p}$, $\Delta t = 0.75$, $\beta_l = \Delta t(1-t_l)$, $\gamma_l = \Delta t \cdot t_l$ |
-| | Warm Start 2 (Depth sweep) | Layer-Wise Padding | Pads $(p-1)$ optimum with $(\beta_p = 0, \gamma_p = 0)$ |
+| | Warm Start 1 (All runs) | Adiabatic Linear Ramp | $t_l = \frac{l+0.5}{p}$, $\Delta t = 0.75$, $`\beta_l = \Delta t(1-t_l)`$, $`\gamma_l = \Delta t \cdot t_l`$ |
+| | Warm Start 2 (Depth sweep) | Layer-Wise Padding | Pads $(p-1)$ optimum with $`(\beta_p = 0, \gamma_p = 0)`$ |
 | | Random Restarts | $\mathcal{U}(0, \pi)^{2p}$ | Remaining restarts sampled uniformly in $[0, \pi]$ |
 | **Ideal Sampling** | Primitive | `StatevectorSampler(seed=42)` | Deterministic noiseless shot sampler |
 | | `shots` | `4096` | Ideal readout shots per experiment |
@@ -265,7 +292,7 @@ Executed on `AerSimulator.from_backend(FakeTorino)` with `8,192` shots at $p=2$:
 | Ring-XY (Mean) | `273` | `500` | `0.271` | `0.686` | `0.016` |
 | Ring-XY (CVaR) | `273` | `499` | `0.261` | `0.666` | `0.027` |
 
-> **Why DD slightly lowers `AerSimulator` scores (`0.707 -> 0.686`):** `AerSimulator.from_backend(FakeTorino)` models local incoherent $T_1/T_2$ thermal relaxation and depolarizing gate errors, but does **not** simulate coherent low-frequency dephasing or spectator $ZZ$ crosstalk. Consequently, inserting `X-X` pulses adds slight 1-qubit gate error in Aer without coherent noise to cancel, whereas on live IBM heavy-hex QPUs (e.g., `ibm_basquecountry`), DD is essential for suppressing coherent idle decoherence during deep SWAP layers.
+> **Why DD slightly lowers `AerSimulator` scores (`0.707 -> 0.686`):** `AerSimulator.from_backend(FakeTorino)` models local incoherent $`T_1/T_2`$ thermal relaxation and depolarizing gate errors, but does **not** simulate coherent low-frequency dephasing or spectator $ZZ$ crosstalk. Consequently, inserting `X-X` pulses adds slight 1-qubit gate error in Aer without coherent noise to cancel, whereas on live IBM heavy-hex QPUs (e.g., `ibm_basquecountry`), DD is essential for suppressing coherent idle decoherence during deep SWAP layers.
 
 ---
 
@@ -317,12 +344,12 @@ jupyter notebook QAOA.ipynb
 
 ## 8. References, Credits & License
 
-* **Starter Workflow Attribution:** Adapted from B. Tirado, *Combinatorial Optimization with QAOA: Max-Cut*, tutorial notebook, BasQ Qiskit Fall Fest, 2026.
-* **Key Literature:**
-  * E. Farhi, J. Goldstone, and S. Gutmann, *A Quantum Approximate Optimization Algorithm*, arXiv:1411.4028 (2014).
-  * S. Hadfield et al., *From the Quantum Approximate Optimization Algorithm to a Quantum Alternating Operator Ansatz*, Algorithms 12(2), 34 (2019).
-  * P. Kl. Barkoutsos et al., *Improving Variational Quantum Optimization using CVaR*, Quantum 4, 256 (2020).
-  * N. Sachdeva et al., *Quantum Optimization Using a 127-Qubit Gate-Model IBM Quantum Computer Can Outperform Quantum Annealers for Nontrivial Binary Optimization Problems*, arXiv:2406.01743 (2024).
-* **Software Stack:** Built with [Qiskit](https://www.ibm.com/quantum/qiskit), [Qiskit Aer](https://qiskit.github.io/qiskit-aer/), [SciPy](https://scipy.org/), [Matplotlib](https://matplotlib.org/), and [yfinance](https://github.com/ranaroussi/yfinance).
-* **License:** Code released under the **Apache License 2.0**; documentation, analysis, and figures released under **CC BY 4.0**.
-* **AI Assistance Note:** AI coding and writing assistants were used selectively for boilerplate refactoring, debugging Qiskit transpiler/simulator edge cases, and polishing documentation. All problem formulation, Hamiltonian verification, experimental execution, and result interpretation were performed and validated independently by the author.
+- **Starter Workflow Attribution:** Adapted from B. Tirado, *Combinatorial Optimization with QAOA: Max-Cut*, tutorial notebook, BasQ Qiskit Fall Fest, 2026.
+- **Key Literature:**
+  - E. Farhi, J. Goldstone, and S. Gutmann, *A Quantum Approximate Optimization Algorithm*, arXiv:1411.4028 (2014).
+  - S. Hadfield et al., *From the Quantum Approximate Optimization Algorithm to a Quantum Alternating Operator Ansatz*, Algorithms 12(2), 34 (2019).
+  - P. Kl. Barkoutsos et al., *Improving Variational Quantum Optimization using CVaR*, Quantum 4, 256 (2020).
+  - N. Sachdeva et al., *Quantum Optimization Using a 127-Qubit Gate-Model IBM Quantum Computer Can Outperform Quantum Annealers for Nontrivial Binary Optimization Problems*, arXiv:2406.01743 (2024).
+- **Software Stack:** Built with [Qiskit](https://www.ibm.com/quantum/qiskit), [Qiskit Aer](https://qiskit.github.io/qiskit-aer/), [SciPy](https://scipy.org/), [Matplotlib](https://matplotlib.org/), and [yfinance](https://github.com/ranaroussi/yfinance).
+- **License:** Code released under the **Apache License 2.0**; documentation, analysis, and figures released under **CC BY 4.0**.
+- **AI Assistance Note:** AI coding and writing assistants were used selectively for boilerplate refactoring, debugging Qiskit transpiler/simulator edge cases, and polishing documentation. All problem formulation, Hamiltonian verification, experimental execution, and result interpretation were performed and validated independently by the author.

@@ -75,7 +75,7 @@ $$J_{ij} = \frac{1}{2}\left(q \, \Sigma_{ij} + \lambda\right) \qquad (i < j)$$
 
 $$E_0 = \frac{1}{4}q \sum_{i=0}^{N-1}\sum_{j=0}^{N-1} \Sigma_{ij} + \frac{1}{4}q \text{Tr}(\Sigma) - \frac{1}{2}\sum_{i=0}^{N-1} \mu_i + \lambda\left[\left(\frac{N}{2} - K\right)^2 + \frac{N}{4}\right]$$
 
-> **Exact Verification:** `verify_hamiltonian()` asserts $`\left|\text{diag}(H_C)_{x} + E_0 - f_{\text{QUBO}}(x; \lambda)\right| < 10^{-10}`$ across all $2^8 = 256$ computational basis states for both $\lambda = 0.35$ and $\lambda = 0.0$.
+> **Exact Verification:** `verify_hamiltonian()` asserts $|\text{diag}(H_C)\_{x} + E_0 - f\_{\text{QUBO}}(x; \lambda)| < 10^{-10}$ across all $2^8 = 256$ computational basis states for both $\lambda = 0.35$ and $\lambda = 0.0$.
 ---
 
 ### 2.3 Operator Normalization

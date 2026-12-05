@@ -2,7 +2,7 @@
 
 **BasQ Qiskit Fall Fest 2026 — Combinatorial Optimization Challenge**
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1CuTfx7dUkG0ax5oLixXbMH4c5V2HKqgd?usp=sharing)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/15xzAtia1Kd71e_NSttv2yYjL7F34QeX3?usp=sharing)
 
 An end-to-end empirical study of the **Quantum Approximate Optimization Algorithm (QAOA)** for budget-constrained Markowitz portfolio selection on real equity/ETF market data (`458` trading days, `2025-01-02` to `2026-10-30`). This project benchmarks soft-penalty QAOA against hard-constraint native `XXPlusYY` XY-mixer QAOA (using both standard Expectation and Conditional Value-at-Risk objectives), compares against exact Mixed-Integer Quadratic Programming (MIQP), Swap-based Simulated Annealing (`Swap-SA`), and Classical Greedy baselines, evaluates compilation overhead and noisy execution on IBM's 133-qubit heavy-hex `FakeTorino` backend, applies symmetry-verification post-selection and `X-X` dynamical decoupling, validates out-of-sample performance across a 16-window walk-forward financial backtest, and measures heavy-hex transpilation scaling up to $N = 20$ assets.
 
@@ -259,7 +259,7 @@ Computed over `458` trading days (`2025-01-02` to `2026-10-30`, `mu_hash=c6aa50e
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Exact MIQP (Optimal) | `1.000` | `1.000` | `1.000` | `1.000` | — | — | — |
 | Swap-SA (Classical) | `1.000` | `1.000` | `1.000` | `1.000` | — | — | — |
-| Classical Greedy (Top-$K$ $\mu$) | `1.000` | `0.920` | `0.920` | `0.000` | — | — | — |
+| Classical Greedy (Top - $K$ $\mu$) | `1.000` | `0.920` | `0.920` | `0.000` | — | — | — |
 | Penalty X-QAOA ($\lambda=2.0$) | `0.522` | `0.396` | `0.759` | `0.047` | `884` | `226` | `450` |
 | **Ring-XY (Mean)** | **`1.000`** | **`0.786`** | **`0.786`** | `0.002` | `912` | `287` | `573` |
 | **Ring-XY (CVaR, $\alpha=0.2$)** | **`1.000`** | `0.678` | `0.678` | `0.110` | `609` | `287` | `573` |
@@ -379,7 +379,7 @@ Running `QAOA.ipynb` generates publication-ready figures covering the full exper
 ## 7. Quickstart & Reproducibility
 
 ### Option A: Google Colab (Recommended)
-1. Open the notebook directly in Google Colab: [Open in Colab](https://colab.research.google.com/drive/1CuTfx7dUkG0ax5oLixXbMH4c5V2HKqgd?usp=sharing) (T4 GPU optional; `AerSimulator` automatically falls back to CPU if GPU acceleration is unavailable).
+1. Open the notebook directly in Google Colab: [Open in Colab](https://colab.research.google.com/drive/15xzAtia1Kd71e_NSttv2yYjL7F34QeX3?usp=sharing) (T4 GPU optional; `AerSimulator` automatically falls back to CPU if GPU acceleration is unavailable).
 2. Run all cells sequentially (`~3.8` minutes total wall-time). Dependencies install automatically in Cell 1, and market data is cached to `.parquet` on the first run.
 
 ### Option B: Local Environment
